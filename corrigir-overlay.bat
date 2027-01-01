@@ -58,6 +58,11 @@ function Set-CfgValor([string]$texto, [string]$secao, [string]$chave, [string]$v
     return ($linhas -join "`r`n")
 }
 
+function Get-CfgValor([string]$texto, [string]$secao, [string]$chave) {
+    $bloco = [regex]::Match($texto, '(?ms)^\[' + [regex]::Escape($secao) + '\].*?(?=^\[|\z)').Value
+    [regex]::Match($bloco, '(?m)^' + [regex]::Escape($chave) + '[ \t]*=[ \t]*([^\r\n]*)').Groups[1].Value.Trim()
+}
+
 function Save-Cfg($arquivo, $novo, $descricao) {
     if ((Test-Path -LiteralPath $arquivo) -and (Read-Cfg $arquivo) -ceq $novo) {
         Write-Host "  [já estava certo] $descricao"
@@ -142,6 +147,14 @@ try {
         if (Test-Path -LiteralPath $layout) {
             $texto = Read-Cfg $layout
             Save-Cfg $cfgAb $texto 'Informações na tela (GPU, CPU, RAM, FPS) restauradas'
+
+            # Equivale a zoom 1,5: o zoom só aceita inteiros, então a fonte sobe de 9 para 14.
+            # Só troca o tamanho de fábrica; um tamanho já escolhido é mantido.
+            $g = Read-Cfg $cfgGlobal
+            if ((Get-CfgValor $g 'OSD' 'ZoomRatio') -in '', '2' -and (Get-CfgValor $g 'Font' 'Height') -in '', '-9') {
+                $g = Set-CfgValor $g 'OSD' 'ZoomRatio' '1'
+                Save-Cfg $cfgGlobal (Set-CfgValor $g 'Font' 'Height' '-14') 'Tamanho do overlay (equivale a zoom 1,5)'
+            }
         } else {
             Write-Host '  [atenção] Nenhuma informação está marcada para aparecer no Afterburner, e o arquivo' -ForegroundColor Yellow
             Write-Host '            MSIAfterburner.cfg não está ao lado deste .bat. Marque-as em Configurações > Monitoramento.' -ForegroundColor Yellow
