@@ -53,6 +53,15 @@ try {
     Test-Caso 'informações restauradas' ([regex]::Matches((Read-Txt $a), '(?m)^ShowInOSD=1').Count -gt 0)
     Test-Caso 'Insert restaurado' ((Read-Txt $a) -match '(?m)^OSDToggleHotkey=0008002Dh')
 
+    Test-Caso 'tamanho equivalente a 1,5' ((Read-Txt $g) -match '(?m)^ZoomRatio=1\r?$' -and (Read-Txt $g) -match '(?m)^Height=-14\r?$' -and [regex]::Matches((Read-Txt $g), '(?m)^(ZoomRatio|Height)\s*=').Count -eq 2)
+
+    'Windows novo com tamanho já escolhido'
+    $d = New-Cenario 'tamanho'; $g = "$d\RivaTuner Statistics Server\Profiles\Global"; $a = "$d\MSI Afterburner\Profiles\MSIAfterburner.cfg"
+    [IO.File]::WriteAllText($g, ((Read-Txt $g) -replace '(?m)^ZoomRatio=\d+', 'ZoomRatio=3' -replace '(?m)^Height=-\d+', 'Height=-9'), $enc)
+    [IO.File]::WriteAllText($a, ((Read-Txt $a) -replace 'ShowInOSD=1', 'ShowInOSD=0'), $enc)
+    Invoke-Bat $d
+    Test-Caso 'mantém o tamanho escolhido' ($codigo -eq 0 -and (Read-Txt $g) -match '(?m)^ZoomRatio=3' -and (Read-Txt $g) -match '(?m)^Height=-9')
+
     'Afterburner nunca aberto'
     $d = New-Cenario 'nunca'; Remove-Item "$d\RivaTuner Statistics Server\Profiles\Global"
     Invoke-Bat $d
