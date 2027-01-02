@@ -22,6 +22,7 @@ No CS2, confira também se as opções de inicialização da Steam têm `-allow_
 | Impede o overlay de aparecer no Hydra | `Profiles\Hydra Neo.exe.cfg` |
 | Põe a tecla **Insert** para mostrar e esconder, se não houver outro atalho | `MSIAfterburner.cfg` |
 | Restaura um layout pronto, **só se nenhuma informação estiver marcada** para aparecer | `MSIAfterburner.cfg` |
+| Junto com o layout, usa uma letra equivalente a zoom 1,5, se o tamanho ainda for o de fábrica | `Profiles\Global` |
 
 O Afterburner e o RivaTuner são fechados e reabertos. Antes de mudar algo, o `.bat` copia as configurações para `Documentos\Backup overlay Afterburner`. Para desfazer, feche os dois programas e copie os arquivos de volta.
 
